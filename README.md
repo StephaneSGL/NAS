@@ -2,6 +2,16 @@
 
 Java 17 / Spring Boot middleware that acts as a gateway in front of a NAS such as TrueNAS. It streams uploads into a configurable inbox, creates temporary HMAC-signed download links, verifies downloads on the server, and provides a minimal web UI.
 
+<!-- graphy-map:start -->
+## Graphy codebase view
+
+[![Graphy codebase view of NAS showing 15 tracked files, 8 folders, dominant file types and the main areas nas-mw.](docs/graphy/overview.svg)](docs/graphy/Graphy.md)
+
+*Tracked repository structure: files, folders, dominant extensions and a readable directory preview.*
+
+[Open full size](docs/graphy/overview.svg) · [Open the accessible Graphy report](docs/graphy/Graphy.md)
+<!-- graphy-map:end -->
+
 ## Features
 
 - Multipart uploads streamed directly to disk.
