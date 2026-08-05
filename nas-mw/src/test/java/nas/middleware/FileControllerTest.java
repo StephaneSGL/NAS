@@ -7,11 +7,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Comparator;
 
@@ -34,6 +37,7 @@ class FileControllerTest {
 
     @Autowired MockMvc mockMvc;
     @Autowired Env env;
+    @Autowired ApiExceptionHandler exceptionHandler;
 
     @BeforeEach
     void clearStorage() throws Exception {
@@ -107,6 +111,18 @@ class FileControllerTest {
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/dl").param("token", "not-a-token"))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void storageAndUploadFailuresReturnStableSafeErrors() {
+        var storage = exceptionHandler.handleStorageFailure(new IOException("C:/private/storage detail"));
+        assertThat(storage.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(storage.getBody()).isEqualTo(new ApiExceptionHandler.ApiError("storage_unavailable"));
+        assertThat(storage.toString()).doesNotContain("private/storage");
+
+        var oversized = exceptionHandler.handleUploadTooLarge(new MaxUploadSizeExceededException(1024));
+        assertThat(oversized.getStatusCode()).isEqualTo(HttpStatus.PAYLOAD_TOO_LARGE);
+        assertThat(oversized.getBody()).isEqualTo(new ApiExceptionHandler.ApiError("upload_too_large"));
     }
 
     private MvcResult upload(MockMultipartFile file) throws Exception {

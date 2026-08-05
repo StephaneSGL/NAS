@@ -55,7 +55,11 @@ public final class FileController {
             Files.move(partial, target, StandardCopyOption.ATOMIC_MOVE);
             return ResponseEntity.ok(new UploadResult(id, size));
         } catch (IOException error) {
-            Files.deleteIfExists(partial);
+            try {
+                Files.deleteIfExists(partial);
+            } catch (IOException cleanupError) {
+                error.addSuppressed(cleanupError);
+            }
             throw error;
         }
     }
