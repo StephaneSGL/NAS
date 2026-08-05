@@ -19,8 +19,14 @@ final class TokenUtil {
         int separator = token.lastIndexOf('.');
         if (separator < 1 || separator == token.length() - 1) return Optional.empty();
         try {
-            String payload = new String(decode(token.substring(0, separator)), StandardCharsets.UTF_8);
-            byte[] signature = decode(token.substring(separator + 1));
+            String encodedPayload = token.substring(0, separator);
+            String encodedSignature = token.substring(separator + 1);
+            byte[] payloadBytes = decode(encodedPayload);
+            byte[] signature = decode(encodedSignature);
+            if (!encodedPayload.equals(encode(payloadBytes)) || !encodedSignature.equals(encode(signature))) {
+                return Optional.empty();
+            }
+            String payload = new String(payloadBytes, StandardCharsets.UTF_8);
             return MessageDigest.isEqual(sign(payload, secret), signature)
                     ? Optional.of(payload)
                     : Optional.empty();
